@@ -1,13 +1,22 @@
 #include <iostream>
+#include <iomanip>
 #include "structure.hpp"
+#include "solver.hpp"
 
 int main() {
     Structure s(3, 2);
     s.setSupport(0, 0, true, true);   // Festlager links oben
-    s.setSupport(2, 1, false, true);  // Loslager rechts unten
-    s.setForce(1, 0, 0.0, 1.0);       // Kraft nach unten
+    s.setSupport(0, 1, true, true);   // Festlager links unten
+    s.setForce(2, 1, 0.0, 1.0);       // Kraft rechts unten nach unten
 
-    std::cout << "Knoten: " << s.getNodes().size() << "\n";
-    std::cout << "Federn: " << s.getSprings().size() << "\n";
+    if (Solver::solve(s)) {
+        std::cout << std::fixed << std::setprecision(4);
+        for (const auto& n : s.getNodes()) {
+            std::cout << "Node " << n.id << " (" << n.x << ", " << n.z << "): "
+                      << "ux = " << n.ux << ", uz = " << n.uz << "\n";
+        }
+    } else {
+        std::cout << "Solver fehlgeschlagen!\n";
+    }
     return 0;
 }
