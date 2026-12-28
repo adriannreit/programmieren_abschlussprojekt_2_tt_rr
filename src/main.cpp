@@ -1,14 +1,13 @@
 #include <iostream>
-#include <Eigen/Dense>
+#include "structure.hpp"
 
 int main() {
-    Eigen::Matrix2d K;
-    K <<  1.0, -1.0,
-         -1.0,  1.0;
+    Structure s(3, 2);
+    s.setSupport(0, 0, true, true);   // Festlager links oben
+    s.setSupport(2, 1, false, true);  // Loslager rechts unten
+    s.setForce(1, 0, 0.0, 1.0);       // Kraft nach unten
 
-    Eigen::Vector2d u(0.0, 0.5);
-    Eigen::Vector2d F = K * u;
-
-    std::cout << "Eigen funktioniert! F =\n" << F << std::endl;
+    std::cout << "Knoten: " << s.getNodes().size() << "\n";
+    std::cout << "Federn: " << s.getSprings().size() << "\n";
     return 0;
 }
