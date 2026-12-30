@@ -13,9 +13,10 @@ public:
     static bool isValidStructure(const Structure& structure);
 
     // Führt einen Optimierungsschritt aus: entfernt bis zu `nodes_to_remove`
-    // der schwächsten Knoten (falls die Struktur dabei gültig bleibt).
+    // der schwächsten Knoten, stoppt aber automatisch bei `target_fraction`
+    // (z. B. 0.5 = 50 % Restmasse).
     // Gibt die Anzahl der tatsächlich entfernten Knoten zurück.
-    static int step(Structure& structure, int nodes_to_remove = 1);
+    static int step(Structure& structure, int nodes_to_remove = 1, double target_fraction = 0.5);
 };
 
 #endif // OPTIMIZER_HPP

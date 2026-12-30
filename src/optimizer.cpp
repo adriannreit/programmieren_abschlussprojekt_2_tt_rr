@@ -60,7 +60,6 @@ bool Optimizer::isValidStructure(const Structure& structure) {
         }
     }
 
-    // Wenn es gar keine Lager oder aktive Knoten gibt -> ungültig
     if (start_node == -1 || total_active == 0) return false;
 
     // Breitensuche (BFS) vom Startlager aus
@@ -98,9 +97,25 @@ bool Optimizer::isValidStructure(const Structure& structure) {
     return true;
 }
 
-int Optimizer::step(Structure& structure, int nodes_to_remove) {
+int Optimizer::step(Structure& structure, int nodes_to_remove, double target_fraction) {
     auto& nodes = structure.getNodes();
     auto& springs = structure.getSprings();
+
+    // 0. Soll-Masse / Volumenlimit prüfen
+    const int total_nodes = static_cast<int>(nodes.size());
+    const int min_nodes = static_cast<int>(total_nodes * target_fraction);
+
+    int active_nodes = 0;
+    for (const auto& n : nodes) {
+        if (n.active) active_nodes++;
+    }
+
+    if (active_nodes <= min_nodes) {
+        return 0; // Ziel-Massenanteil erreicht -> nichts mehr entfernen
+    }
+
+    int max_removable = active_nodes - min_nodes;
+    int limit = std::min(nodes_to_remove, max_removable);
 
     // 1. Energien berechnen
     computeEnergies(structure);
@@ -124,9 +139,8 @@ int Optimizer::step(Structure& structure, int nodes_to_remove) {
     // 4. Knoten probeweise entfernen und Strukturvalidität prüfen
     int removed = 0;
     for (int id : candidates) {
-        if (removed >= nodes_to_remove) break;
+        if (removed >= limit) break;
 
-        // Zustand sichern, falls das Entfernen die Struktur zerstört
         nodes[id].active = false;
         std::vector<int> affected_springs;
         for (auto& s : springs) {
