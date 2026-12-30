@@ -1,32 +1,22 @@
-#include <iostream>
 #include "structure.hpp"
-#include "solver.hpp"
-#include "optimizer.hpp"
+#include "gui.hpp"
 
 int main() {
-    Structure s(5, 3);
-    s.setSupport(0, 0, true, true);   // Festlager links oben
-    s.setSupport(0, 2, true, true);   // Festlager links unten
-    s.setForce(4, 2, 0.0, 1.0);       // Kraft rechts unten nach unten
+    // Klassischer halber MBB-Balken (Seitenverhältnis ca. 3:1)
+    const int width = 25;   // Ungerade Zahl für exakte Mitte
+    const int height = 5;
+    Structure s(width, height);
 
-    for (int iter = 0; iter < 5; ++iter) {
-        if (!Solver::solve(s)) {
-            std::cout << "Solver fehlgeschlagen!\n";
-            break;
-        }
-        int removed = Optimizer::step(s, 1);
-        std::cout << "Iteration " << iter << ": " << removed << " Knoten entfernt.\n";
-        if (removed == 0) break;
-    }
+    // 1. Links unten: Festlager (x und z fixiert)
+    s.setSupport(0, height - 1, true, true);
 
-    std::cout << "\nUebrige Struktur (X = aktiv, . = entfernt):\n";
-    for (int z = 0; z < s.getHeight(); ++z) {
-        for (int x = 0; x < s.getWidth(); ++x) {
-            const auto& n = s.getNodes()[s.getNodeIndex(x, z)];
-            std::cout << (n.active ? "X " : ". ");
-        }
-        std::cout << "\n";
-    }
+    // 2. Rechts unten: Loslager (nur z fixiert)
+    s.setSupport(width - 1, height - 1, false, true);
 
+    // 3. Mitte oben: Externe Kraft nach unten
+    s.setForce(width / 2, 0, 0.0, 1.0);
+
+    // GUI starten (SPACE = 1 Schritt, A = Auto, D = Verformung, R = Reset)
+    Gui::run(s);
     return 0;
 }

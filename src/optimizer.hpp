@@ -16,7 +16,7 @@ public:
     // der schwächsten Knoten, stoppt aber automatisch bei `target_fraction`
     // (z. B. 0.5 = 50 % Restmasse).
     // Gibt die Anzahl der tatsächlich entfernten Knoten zurück.
-    static int step(Structure& structure, int nodes_to_remove = 1, double target_fraction = 0.5);
+    static int step(Structure& structure, int nodes_to_remove = 1, double target_fraction = 0.6);
 };
 
 #endif // OPTIMIZER_HPP
